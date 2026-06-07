@@ -1,0 +1,250 @@
+openapi: 3.0.4
+
+info:
+  title: BookStore API
+  description: A simple backend system for a book store.
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:10000
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      summary: Check if the server is running
+      description: Returns a simple status object when the API is healthy.
+      responses:
+        '200':
+          description: Server is running
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+
+  /books:
+    get:
+      summary: Returns a list of books
+      description: Retrieves all books with resolved author names.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BookResponse'
+
+    post:
+      summary: Add a new book
+      requestBody:
+        description: Book data to create
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '201':
+          description: Book created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponse'
+        '400':
+          description: Invalid request payload
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /books/{id}:
+    parameters:
+      - name: id
+        in: path
+        description: Book ID
+        required: true
+        schema:
+          type: string
+    get:
+      tags:
+        - books
+      summary: Get a book by ID
+      description: Retrieves a single book with author name by book ID.
+      responses:
+        '200':
+          description: Successful operation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookResponse'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    patch:
+      tags:
+        - books
+      summary: Update one or more book fields
+      requestBody:
+        description: Partial book data to update
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookPatch'
+      responses:
+        '200':
+          description: Book updated successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: string
+        '400':
+          description: Invalid update data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    put:
+      tags:
+        - books
+      summary: Replace a book resource
+      requestBody:
+        description: Full book data to replace the resource
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BookInput'
+      responses:
+        '200':
+          description: Book replaced successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  updated:
+                    type: string
+        '400':
+          description: Invalid request payload or duplicate ISBN
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+    delete:
+      tags:
+        - books
+      summary: Delete a book by ID
+      responses:
+        '204':
+          description: Book deleted successfully
+        '404':
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+
+  /authors:
+    get:
+      summary: Returns a list of authors
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+
+components:
+  schemas:
+    Health:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    BookResponse:
+      type: object
+      properties:
+        name:
+          type: string
+        isbn:
+          type: string
+        author:
+          type: string
+      required:
+        - name
+        - isbn
+        - author
+
+    BookInput:
+      type: object
+      properties:
+        name:
+          type: string
+        isbn:
+          type: string
+        authorId:
+          type: string
+      required:
+        - name
+        - isbn
+      additionalProperties: false
+
+    BookPatch:
+      type: object
+      properties:
+        name:
+          type: string
+        isbn:
+          type: string
+        authorId:
+          type: string
+      additionalProperties: false
+
+    Author:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+      required:
+        - id
+        - name
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
