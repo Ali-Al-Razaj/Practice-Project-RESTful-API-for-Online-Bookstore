@@ -34,7 +34,7 @@ jobs:
 
       - name: Start API
         run: |
-          node indeex.js &
+          node index.js &
           sleep 5
 
       - name: Run Postman Tests
