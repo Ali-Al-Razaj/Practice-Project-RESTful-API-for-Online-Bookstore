@@ -36,7 +36,7 @@ jobs:
       - name: Start API
         run: |
           node index.js &
-          sleep 5
+          sleep 10
 
       - name: Run Postman Tests
         run: |
